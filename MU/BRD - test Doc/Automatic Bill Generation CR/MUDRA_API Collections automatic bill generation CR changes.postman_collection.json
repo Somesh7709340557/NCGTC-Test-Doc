@@ -1,0 +1,465 @@
+{
+  "info": {
+    "_postman_id": "eeea100c-a370-4b03-bb16-9fb229f5efa2",
+    "name": "MUDRA_API Collections automatic bill generation CR changes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "24691768",
+    "_collection_link": "https://go.postman.co/collection/24691768-eeea100c-a370-4b03-bb16-9fb229f5efa2?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "GetUserToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j = pm.response.json();",
+                  "if (typeof j === \"string\") { try { j = JSON.parse(j); } catch (e) {} }",
+                  "const get = (o, name) => { const k = Object.keys(o || {}).find(x => x.toLowerCase() === name.toLowerCase()); return k ? o[k] : undefined; };",
+                  "const resp = get(j, \"respData\");",
+                  "const chk = get(j, \"checksum\");",
+                  "pm.test(\"respData and checksum received\", () => { pm.expect(resp).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"tokenRespData\", resp);",
+                  "pm.collectionVariables.set(\"tokenChecksum\", chk);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n   \"reqData\":\"Is90QzO/o9HzmLNMSYVol6EtOqpzD9xd1kGGlKtP1MQm1JjHqThTMysg6KW2Ed5rwlMUmrW9DmAl0wiC6+oAUA==\",\"checksum\":\"08f673ae1f3c41dae2a1fe69aa922cca14fb5aa57ac979e58a5622df10e4af17\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/GetUserToken",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "GetUserToken"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToEncrypt (For Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j = pm.response.json();",
+                  "if (typeof j === \"string\") { try { j = JSON.parse(j); } catch (e) {} }",
+                  "const get = (o, name) => { const k = Object.keys(o || {}).find(x => x.toLowerCase() === name.toLowerCase()); return k ? o[k] : undefined; };",
+                  "const enc = get(j, \"EncString\") || get(j, \"encString\");",
+                  "const chk = get(j, \"checksum\");",
+                  "pm.test(\"EncString and checksum received\", () => { pm.expect(enc).to.be.a(\"string\"); pm.expect(chk).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"encString\", enc);",
+                  "pm.collectionVariables.set(\"encChecksum\", chk);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"userName\\\":\\\"mudramaker\\\", \\\"password\\\":\\\"Apple123!\\\"}\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToEncryp",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToEncryp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToPlain Copy",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"reqContent\": \"yxPQPFTnjiKihWuVoWSWqSCvOoeWM1s9CVoOfT2d0fpB91xLJJNXAk1bg4e5e3GJYXemc8ROwFSIZKcYtydU5hbsUgI/Bp7UOJjennCao7SvivNb9XCL9KmidxP3snRbwpmV4KzAXlsmqzP6TuPoiKK3SSwq4ti8Q+v7nbIqJTwV4O7VPHV24F7Zso7D6YwM+dSy/AINIJ1LNmzhqB87WhgSDXgIeW5zdRcKp4BG/4QohKYr0MkbItYG6JM720HFhpxTTBi4Gt+I07REC+RefngTDMZ4qEhxeJw1qczX2jDQyKZ5GXXFLgexm77AN7AlTrKrUIRDrlbBAUD0A9TZLWAYlwVkNe7IFgyoz1bA4fySF+TkozIuZTB5eep5eLjKVJ2biWGg2/RQt8YKq/l32sj0vb6Va2ffZ0D38w2+H/N+LPIV9CpZgIWVObfS3ZiM7y4bqQ2Tc5UKhT6eLvPoAef+n6DYufhgMA807/4TXFy/UHSnsoz9/VqDaTzVKN6FJ05CoxRocBFW+rJDQ5c17alJisaDaXIsUztsnx+933wgZNXZVecI3L7h0HyTwjmLKaBzc1dCAIdZnlKejdV/KUV5JicixYSD63cIDBPb/JAa7UTHT1TTUFkP23gYZahHI3Sp0N0jMbO2ULeHqCGXxt1kanv25RaK0JiFu63MgG2HaIlupDrjP8LZMs3EAqYkmlNoCkVnlmIFuGppqYPZRq/1cR8UVaojGrS+Cf1HswAc9t0qijgczMN3yJnouFeDszJyRH8sjaPXzMQbmv530Q==\",\"checksum\":\"0b5ba7f8e566a602e9a76ad4bfddfff53e8dd4f4bdc9293d59e37768a6ec8227\",\r\n    \"resContent\": \"string\",\r\n    \"forEncReq\": \"string\",\r\n    \"newCgParam\": {\r\n        \"additionalProp1\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp2\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp3\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        }\r\n    },\r\n    \"newCgParamResponse\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToPlain",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToPlain"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New CG",
+      "item": [
+        {
+          "name": "NewCGRequestApi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NewCGApiPayload\": \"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\",\r\n    \"UpdateCGPayload\":\"\",\r\n    \"checksum\":\"f7e1f9e2bb78ddc782c965e7b15699c4de7144dfd9f5e9758397106d564e96db\" \r\n\r\n    \r\n\r\n    \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/NewCGRequestApi",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "NewCGRequestApi"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToEncrypt (For New CG)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"\\\"PortFolioId\\\":\\\"MUDAUSF20252026C\\\",\\\"mudra-borrowers\\\":{\\\"borrowers\\\":[{\\\"loancat\\\":\\\"x\\\",\\\"borrowername\\\":\\\"kio\\\",\\\"borrowertype\\\":\\\"1\\\",\\\"unitconst\\\":\\\"1\\\",\\\"gender\\\":\\\"F\\\",\\\"uadhaar\\\":\\\"\\\",\\\"minority\\\":\\\"N\\\",\\\"religion\\\":\\\"1\\\",\\\"castecat\\\":\\\"1\\\",\\\"prsntadd\\\":\\\"v\\\",\\\"prsnttwn\\\":\\\"TestArea\\\",\\\"prsntdist\\\":\\\"644\\\",\\\"prsntstate\\\":\\\"3\\\",\\\"prsntpin\\\":\\\"400001\\\",\\\"ifscode\\\":\\\"HDFC00001\\\",\\\"custid\\\":\\\"AAPI01\\\",\\\"acctno\\\":\\\"AAPI01\\\",\\\"sancamt\\\":\\\"1500000\\\",\\\"sancdt\\\":\\\"14-04-2022\\\",\\\"frstdisamt\\\":\\\"3000\\\",\\\"frstdisdt\\\":\\\"14-04-2022\\\",\\\"outamt\\\":\\\"500\\\",\\\"loanclose\\\":\\\"N\\\",\\\"loanclosedt\\\":\\\"\\\",\\\"acctnpa\\\":\\\"N\\\",\\\"npadt\\\":\\\"\\\",\\\"npacat\\\":\\\"2\\\",\\\"loantype\\\":\\\"1\\\",\\\"overdueamt\\\":\\\"1\\\",\\\"overdueamtcat\\\":\\\"1\\\",\\\"pan\\\":\\\"\\\",\\\"IsSHG\\\":\\\"N\\\",\\\"SHGCode\\\":\\\"\\\",\\\"taruncategoryearlier\\\":\\\"Y\\\",\\\"accountsrepaidsatisfactorily\\\":\\\"Y\\\",\\\"AnyLoansInNPASuitFiledSettledOTS\\\":\\\"N\\\",\\\"mobilenumber\\\":\\\"879797897\\\",\\\"adharnumber\\\":\\\"18263383920\\\",\\\"newtocredit\\\":\\\"Y\\\",\\\"WhetherCollateralSecurityObtained\\\":\\\"N\\\",\\\"WhetherThirdPartyGuaranteeObtained\\\":\\\"N\\\",\\\"HomeStay\\\":\\\"Y\\\"},{\\\"loancat\\\":\\\"S\\\",\\\"borrowername\\\":\\\"CR702\\\",\\\"borrowertype\\\":\\\"1\\\",\\\"unitconst\\\":\\\"1\\\",\\\"gender\\\":\\\"F\\\",\\\"uadhaar\\\":\\\"\\\",\\\"minority\\\":\\\"N\\\",\\\"religion\\\":\\\"1\\\",\\\"castecat\\\":\\\"1\\\",\\\"prsntadd\\\":\\\"124 Main Street\\\",\\\"prsnttwn\\\":\\\"209\\\",\\\"prsntdist\\\":\\\"233\\\",\\\"prsntstate\\\":\\\"10\\\",\\\"prsntpin\\\":\\\"800026\\\",\\\"ifscode\\\":\\\"SBIN0001235\\\",\\\"custid\\\":\\\"BAPI02\\\",\\\"acctno\\\":\\\"BAPI02\\\",\\\"sancamt\\\":\\\"100000\\\",\\\"sancdt\\\":\\\"01-04-2025\\\",\\\"frstdisamt\\\":\\\"40000\\\",\\\"frstdisdt\\\":\\\"01-04-2025\\\",\\\"outamt\\\":\\\"10000\\\",\\\"loanclose\\\":\\\"N\\\",\\\"loanclosedt\\\":\\\"\\\",\\\"acctnpa\\\":\\\"N\\\",\\\"npadt\\\":\\\"\\\",\\\"npacat\\\":\\\"\\\",\\\"loantype\\\":\\\"2\\\",\\\"overdueamt\\\":\\\"0\\\",\\\"overdueamtcat\\\":\\\"1\\\",\\\"pan\\\":\\\"AQPPL2144K\\\",\\\"IsSHG\\\":\\\"N\\\",\\\"SHGCode\\\":\\\"\\\",\\\"taruncategoryearlier\\\":\\\"\\\",\\\"accountsrepaidsatisfactorily\\\":\\\"\\\",\\\"AnyLoansInNPASuitFiledSettledOTS\\\":\\\"\\\",\\\"mobilenumber\\\":\\\"1234567802\\\",\\\"adharnumber\\\":\\\"1237\\\",\\\"newtocredit\\\":\\\"N\\\",\\\"WhetherCollateralSecurityObtained\\\":\\\"N\\\",\\\"WhetherThirdPartyGuaranteeObtained\\\":\\\"N\\\",\\\"HomeStay\\\":\\\"N\\\"},{\\\"loancat\\\":\\\"K\\\",\\\"borrowername\\\":\\\"CR703\\\",\\\"borrowertype\\\":\\\"1\\\",\\\"unitconst\\\":\\\"1\\\",\\\"gender\\\":\\\"F\\\",\\\"uadhaar\\\":\\\"\\\",\\\"minority\\\":\\\"N\\\",\\\"religion\\\":\\\"1\\\",\\\"castecat\\\":\\\"1\\\",\\\"prsntadd\\\":\\\"123 Main Street\\\",\\\"prsnttwn\\\":\\\"209\\\",\\\"prsntdist\\\":\\\"233\\\",\\\"prsntstate\\\":\\\"10\\\",\\\"prsntpin\\\":\\\"800026\\\",\\\"ifscode\\\":\\\"SBIN0001234\\\",\\\"custid\\\":\\\"BAPI03\\\",\\\"acctno\\\":\\\"BAPI03\\\",\\\"sancamt\\\":\\\"100000\\\",\\\"sancdt\\\":\\\"15-05-2025\\\",\\\"frstdisamt\\\":\\\"40000\\\",\\\"frstdisdt\\\":\\\"15-05-2025\\\",\\\"outamt\\\":\\\"10000\\\",\\\"loanclose\\\":\\\"N\\\",\\\"loanclosedt\\\":\\\"\\\",\\\"acctnpa\\\":\\\"N\\\",\\\"npadt\\\":\\\"\\\",\\\"npacat\\\":\\\"\\\",\\\"loantype\\\":\\\"2\\\",\\\"overdueamt\\\":\\\"0\\\",\\\"overdueamtcat\\\":\\\"1\\\",\\\"pan\\\":\\\"AQPPL5\\\",\\\"IsSHG\\\":\\\"N\\\",\\\"SHGCode\\\":\\\"\\\",\\\"taruncategoryearlier\\\":\\\"\\\",\\\"accountsrepaidsatisfactorily\\\":\\\"\\\",\\\"AnyLoansInNPASuitFiledSettledOTS\\\":\\\"\\\",\\\"mobilenumber\\\":\\\"1234567802\\\",\\\"adharnumber\\\":\\\"1237\\\",\\\"newtocredit\\\":\\\"N\\\",\\\"WhetherCollateralSecurityObtained\\\":\\\"N\\\",\\\"WhetherThirdPartyGuaranteeObtained\\\":\\\"N\\\",\\\"HomeStay\\\":\\\"N\\\"},{\\\"loancat\\\":\\\"T\\\",\\\"borrowername\\\":\\\"CR704\\\",\\\"borrowertype\\\":\\\"1\\\",\\\"unitconst\\\":\\\"1\\\",\\\"gender\\\":\\\"F\\\",\\\"uadhaar\\\":\\\"\\\",\\\"minority\\\":\\\"N\\\",\\\"religion\\\":\\\"1\\\",\\\"castecat\\\":\\\"1\\\",\\\"prsntadd\\\":\\\"123 Main Street\\\",\\\"prsnttwn\\\":\\\"209\\\",\\\"prsntdist\\\":\\\"233\\\",\\\"prsntstate\\\":\\\"10\\\",\\\"prsntpin\\\":\\\"800026\\\",\\\"ifscode\\\":\\\"SBIN0001234\\\",\\\"custid\\\":\\\"BAPI04\\\",\\\"acctno\\\":\\\"BAPI04\\\",\\\"sancamt\\\":\\\"100000\\\",\\\"sancdt\\\":\\\"15-06-2025\\\",\\\"frstdisamt\\\":\\\"40000\\\",\\\"frstdisdt\\\":\\\"15-06-2025\\\",\\\"outamt\\\":\\\"10000\\\",\\\"loanclose\\\":\\\"N\\\",\\\"loanclosedt\\\":\\\"\\\",\\\"acctnpa\\\":\\\"N\\\",\\\"npadt\\\":\\\"\\\",\\\"npacat\\\":\\\"\\\",\\\"loantype\\\":\\\"2\\\",\\\"overdueamt\\\":\\\"0\\\",\\\"overdueamtcat\\\":\\\"1\\\",\\\"pan\\\":\\\"AQPPL2141K\\\",\\\"IsSHG\\\":\\\"N\\\",\\\"SHGCode\\\":\\\"\\\",\\\"taruncategoryearlier\\\":\\\"\\\",\\\"accountsrepaidsatisfactorily\\\":\\\"\\\",\\\"AnyLoansInNPASuitFiledSettledOTS\\\":\\\"\\\",\\\"mobilenumber\\\":\\\"1234567804\\\",\\\"adharnumber\\\":\\\"1237\\\",\\\"newtocredit\\\":\\\"N\\\",\\\"WhetherCollateralSecurityObtained\\\":\\\"N\\\",\\\"WhetherThirdPartyGuaranteeObtained\\\":\\\"N\\\",\\\"HomeStay\\\":\\\"N\\\"},{\\\"loancat\\\":\\\"S\\\",\\\"borrowername\\\":\\\"CR705\\\",\\\"borrowertype\\\":\\\"1\\\",\\\"unitconst\\\":\\\"1\\\",\\\"gender\\\":\\\"F\\\",\\\"uadhaar\\\":\\\"\\\",\\\"minority\\\":\\\"N\\\",\\\"religion\\\":\\\"1\\\",\\\"castecat\\\":\\\"1\\\",\\\"prsntadd\\\":\\\"124 Main Street\\\",\\\"prsnttwn\\\":\\\"209\\\",\\\"prsntdist\\\":\\\"233\\\",\\\"prsntstate\\\":\\\"10\\\",\\\"prsntpin\\\":\\\"800026\\\",\\\"ifscode\\\":\\\"SBIN0001235\\\",\\\"custid\\\":\\\"BAPI05\\\",\\\"acctno\\\":\\\"BAPI05\\\",\\\"sancamt\\\":\\\"100000\\\",\\\"sancdt\\\":\\\"15-04-2025\\\",\\\"frstdisamt\\\":\\\"40000\\\",\\\"frstdisdt\\\":\\\"15-04-2025\\\",\\\"outamt\\\":\\\"10000\\\",\\\"loanclose\\\":\\\"N\\\",\\\"loanclosedt\\\":\\\"\\\",\\\"acctnpa\\\":\\\"N\\\",\\\"npadt\\\":\\\"\\\",\\\"npacat\\\":\\\"\\\",\\\"loantype\\\":\\\"2\\\",\\\"overdueamt\\\":\\\"0\\\",\\\"overdueamtcat\\\":\\\"1\\\",\\\"pan\\\":\\\"AQPPL2144K\\\",\\\"IsSHG\\\":\\\"N\\\",\\\"SHGCode\\\":\\\"\\\",\\\"taruncategoryearlier\\\":\\\"\\\",\\\"accountsrepaidsatisfactorily\\\":\\\"\\\",\\\"AnyLoansInNPASuitFiledSettledOTS\\\":\\\"\\\",\\\"mobilenumber\\\":\\\"1234567802\\\",\\\"adharnumber\\\":\\\"1237\\\",\\\"newtocredit\\\":\\\"N\\\",\\\"WhetherCollateralSecurityObtained\\\":\\\"N\\\",\\\"WhetherThirdPartyGuaranteeObtained\\\":\\\"N\\\",\\\"HomeStay\\\":\\\"N\\\"}]}\"\r\n\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToEncryp",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToEncryp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToPlain Copy",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"reqContent\": \"GwEDezUK2+aOqGr6xWvhyzTmf0TOcnZS9p2UqHiD0mk4aLaHq4kPcs1fuayFsp6W9sHmgiiKNtY8OcxirdawLA26k/9wbMBMqDkEKl3tRSivB+N4XWRDj5Qz5xC9WNvg\",\"checksum\":\"0b5ba7f8e566a602e9a76ad4bfddfff53e8dd4f4bdc9293d59e37768a6ec8227\",\r\n    \"resContent\": \"string\",\r\n    \"forEncReq\": \"string\",\r\n    \"newCgParam\": {\r\n        \"additionalProp1\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp2\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp3\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        }\r\n    },\r\n    \"newCgParamResponse\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToPlain",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToPlain"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Valid/Invalid Record",
+      "item": [
+        {
+          "name": "ConvertToEncrypt (For Valid Invalid record)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"FileRefId\\\": \\\"63\\\"}\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToEncryp",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToEncryp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ValidInvaliRecordsApi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NewCGApiPayload\": \"ecMWaeKY9RKovuaWVi1l9xwcVkMLRwUhCTUEWA7x+ZQ=\",\r\n   \"UpdateCGPayload\": \"\",\r\n    \"checksum\": \"9f24b55e306e1ba321ca621b35c8add4eda3688f1e65d05a14c57b521d140e29\"    \r\n\r\n\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/API/NewCGValidInvalidRecordDetails",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "API",
+                "NewCGValidInvalidRecordDetails"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToPlain Copy",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"reqContent\": \"yxPQPFTnjiKihWuVoWSWqSCvOoeWM1s9CVoOfT2d0fpB91xLJJNXAk1bg4e5e3GJYXemc8ROwFSIZKcYtydU5hbsUgI/Bp7UOJjennCao7SvivNb9XCL9KmidxP3snRbwpmV4KzAXlsmqzP6TuPoiKK3SSwq4ti8Q+v7nbIqJTwV4O7VPHV24F7Zso7D6YwM+dSy/AINIJ1LNmzhqB87WhgSDXgIeW5zdRcKp4BG/4QohKYr0MkbItYG6JM720HFhpxTTBi4Gt+I07REC+RefngTDMZ4qEhxeJw1qczX2jDQyKZ5GXXFLgexm77AN7AlTrKrUIRDrlbBAUD0A9TZLWAYlwVkNe7IFgyoz1bA4fySF+TkozIuZTB5eep5eLjK/SD78xFD60Md1HnwR8vfZ6TmgYnkcp5IHZfITUtORI4Zkx+esHwcV/aN1OqVHQpJMDeRHucLyst+AYgCQwtT6hfRFVe6Nluko6hobMwzdb2XhLOM0saT0pseqCkA8M946P1YyvcCggaBUVg3CkIsqzMBP6FrsoXX804Cj8Qp7ZERglCC9vv7H4N85pCEoUw+risP0zcNZwZ+YFZDf0xEiGSP79mpd7Q0z74rXdvx5MiGrjt+TVU3t5E9ghgoR5pnpy+Lc8qxQKxfJWZwyusIRErSlh9OeO063CRYLbQcP/jGaYdeMh/mlEQFND5xtiXEK40omDQqPCNUiVbbPpd/s/oJOvBYT7z+Cql0agP9vJ9V942L9OlqgaKLu9TTZUtgiaBmtDaCd1jaG9NCmFpTog==\",\"checksum\":\"0b5ba7f8e566a602e9a76ad4bfddfff53e8dd4f4bdc9293d59e37768a6ec8227\",\r\n    \"resContent\": \"string\",\r\n    \"forEncReq\": \"string\",\r\n    \"newCgParam\": {\r\n        \"additionalProp1\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp2\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp3\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        }\r\n    },\r\n    \"newCgParamResponse\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToPlain",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToPlain"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Update CG",
+      "item": [
+        {
+          "name": "UpdateCGRequestApi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NewCGApiPayload\":\"\",\r\n    \"UpdateCGPayload\":\"/3fSV8hROS97zrgaf+W7niSoY1MOWtD+7AlKujrwt9bEzCJz6l9kr59SwJVNOBjcHegbjiM1YiECufKTAfg11Wa10kwQ0Atvp/x2jGIoitkMQ/FDpX5xOILaAI81ip2DB6m9qUMnid3whhkwCcwJUevuA/wOYl1EWVCFJL3cFl0y0Ecj2ePmUJqQ4sac91anhrNa4gXtawxJWyg4t7X+fHjFg56X83uinrCuifsiFXI8+1atB7TdEyKF0PnOK1TAizU1ozLzzp/Bj//cqTBUq8q44OQEFWtpHJ3LgCyfKDQSCj5QQJ9d7TFe95kvLRBiZBvXi8el2H6jlenoBKTapgKnOxajWlsyxwkRkYlclxsZLWSqwDUte0qjqIdkid0NQO2pBl1lzUyi+XhKfNDv0xCJb1AmPntthwtKXoMR4/LJPrE37KVhVKLpN5qddtG/kcBKv81NalYg5kR/EWcS53azOm+PRivSbe0x19QJ74G3W4hmu3AUTljVBGTarQSRWDOxCifpCGu+E2IJ97V71GivWttsxU7jsqDy1PFDrQtQ9h/iaitetvfFgITWttUbsUTV59UugkZAWgQPGfilSQ==\",\r\n    \"checksum\": \"94aaad5a496d4764adca3e833dee0adb387e36450f81e5f24e99c7a9770b876a\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/UpdateCGRequestApi",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "UpdateCGRequestApi"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToEncrypt (For update CG)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"\\\"PortFolioId\\\":\\\"MUDAUSF20252026C\\\",\\\"mudra-borrowers\\\":{\\\"borrowers\\\":[{\\\"custid\\\":\\\"V18\\\",\\\"acctno\\\":\\\"AV2227\\\",\\\"outamt\\\":\\\"150\\\",\\\"loanclose\\\":\\\"Y\\\",\\\"loanclosedt\\\":\\\"28-05-2025\\\",\\\"frstdisamt\\\":\\\"2000\\\",\\\"frstdisdt\\\":\\\"29-05-2025\\\",\\\"acctnpa\\\":\\\"N\\\",\\\"npadt\\\":\\\"\\\",\\\"npacat\\\":\\\"2\\\",\\\"overdueamt\\\":\\\"1\\\",\\\"overdueamtcat\\\":\\\"1\\\",\\\"modsancamt\\\":\\\"1000003\\\",\\\"modsancdt\\\":\\\"28-05-2025\\\",\\\"pan\\\":\\\"\\\",\\\"taruncategoryearlier\\\":\\\"Y\\\",\\\"accountsrepaidsatisfactorily\\\":\\\"Y\\\",\\\"AnyLoansInNPASuitFiledSettledOTS\\\":\\\"N\\\"}]}\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToEncryp",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToEncryp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ConvertToPlain",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"reqContent\": \"yxPQPFTnjiKihWuVoWSWqSCvOoeWM1s9CVoOfT2d0fpB91xLJJNXAk1bg4e5e3GJYXemc8ROwFSIZKcYtydU5hbsUgI/Bp7UOJjennCao7SvivNb9XCL9KmidxP3snRbwpmV4KzAXlsmqzP6TuPoiKK3SSwq4ti8Q+v7nbIqJTwV4O7VPHV24F7Zso7D6YwMkflC3KJg4nlSKzE9I2hMwgPIveKZ01SB81Lgn5SUCxCQuES19evcWuukXBrAmH2I43At+/E11XRqCTFUMK/vhlv2cZARcMy05w7zaqbBxr8GZw7Df4oBYEHv7Wg3ipUi1RwHymhm6pdymqohqQ6km+YMcvqs5fb50hNxtEPX55KKOgv2sfJdDE9xi6ZhTOYUY2uaH+qjU6SZg7dF/yvjdDd7Jswrd6mYN9JGkjFErElHKcs3iHBz/Bb0RvsYXSYqWNgiVrMdUqd7VVaCoR8b+Cwc3tTJyiyv7fnkUyOULZNFgi6zGf4mQNoaVEQsu02qBiEGyQsGN7b3NBaDlS16OFwxhNbAp4E7OGioNgHpRjAs3H9XzLQOnICbcbkwQ+MVuBQBZHpjt8JSaVllWx6PpmG+sSoQl+pOkGSvpdbf1l3JpAba+2Lq2MPUpkbSpTb2MtC9pYhsuHTn5Q7/i2EmafAJxRD3SQsk0rue2NSr1trHl0gkWxgatBMIfUxf6XbiffRwZH3GdhBniR6fbfAkO5ZthiNOXzyoxnJIyGa0PXOdwQvx8P8BJWMvIauCIe7oWRuJ/mPWFNjzmNPEQOjgbg==\",\r\n    \"resContent\": \"string\",\r\n    \"forEncReq\": \"string\",\r\n    \"newCgParam\": {\r\n        \"additionalProp1\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp2\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        },\r\n        \"additionalProp3\": {\r\n            \"options\": {\r\n                \"propertyNameCaseInsensitive\": true\r\n            },\r\n            \"parent\": \"string\",\r\n            \"root\": \"string\"\r\n        }\r\n    },\r\n    \"newCgParamResponse\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Domain}}/api/ConvertToPlain",
+              "host": [
+                "{{Domain}}"
+              ],
+              "path": [
+                "api",
+                "ConvertToPlain"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "Domain2",
+      "value": ""
+    },
+    {
+      "key": "Domain",
+      "value": ""
+    },
+    {
+      "key": "Token",
+      "value": ""
+    },
+    {
+      "key": "bearer_token_03hw"
+    }
+  ]
+}
